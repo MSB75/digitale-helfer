@@ -14,7 +14,7 @@ Dieses Paket enthält alles, was für die Veröffentlichung als GitHub-Pages-Web
 
 ## Veröffentlichung auf GitHub
 
-1. Neues Repository bei GitHub erstellen, z. B. `digitale_helfer`.
+1. Neues Repository bei GitHub erstellen, z. B. `digitale-helfer`.
 2. Alle Dateien aus diesem Ordner in das Repository hochladen.
 3. Die Startdatei muss exakt `index.html` heißen.
 4. In GitHub öffnen: `Settings` → `Pages`.
@@ -26,7 +26,7 @@ Dieses Paket enthält alles, was für die Veröffentlichung als GitHub-Pages-Web
 
 Die Seite ist anschließend unter folgender Adresse erreichbar:
 
-`https://msb75.github.io/digitale_helfer/`
+`https://msb75.github.io/digitale-helfer/`
 
 Falls das Repository anders heißt, ändert sich der letzte Teil der Adresse entsprechend.
 
