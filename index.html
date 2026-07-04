@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digitale Helfer für Schule und Unterricht</title>
+  <!-- Icons und Web-App-Einstellungen -->
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#4CAF50">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Digitale Helfer">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --yellow:   #FFD93D;
+      --orange:   #FF6B35;
+      --green:    #4CAF50;
+      --teal:     #06D6A0;
+      --blue:     #4CC9F0;
+      --pink:     #FF85A1;
+      --purple:   #9B5DE5;
+      --cream:    #FFFBF0;
+      --dark:     #1A1A2E;
+      --text:     #2D2D44;
+      --muted:    #6B7280;
+      --radius:   20px;
+      --shadow:   0 8px 32px rgba(0,0,0,0.10);
+      --shadow-lg:0 16px 48px rgba(0,0,0,0.14);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Hintergrund-Dekoration ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 10% 20%, rgba(255,217,61,0.18) 0%, transparent 40%),
+        radial-gradient(circle at 90% 10%, rgba(76,201,240,0.15) 0%, transparent 35%),
+        radial-gradient(circle at 80% 80%, rgba(6,214,160,0.12) 0%, transparent 35%),
+        radial-gradient(circle at 20% 80%, rgba(255,107,53,0.10) 0%, transparent 30%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Skip Link (Barrierefreiheit) ── */
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 16px;
+      background: var(--dark);
+      color: white;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      z-index: 9999;
+      transition: top 0.2s;
+      text-decoration: none;
+    }
+    .skip-link:focus { top: 16px; }
+
+    /* ── Header ── */
+    header {
+      position: relative;
+      z-index: 10;
+      padding: 0 24px;
+    }
+
+    nav {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 0;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--dark);
+    }
+
+    .nav-brand-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--green);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .nav-brand-text {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.2em;
+      line-height: 1.1;
+      color: var(--dark);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+      list-style: none;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.9em;
+      padding: 8px 16px;
+      border-radius: 50px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus {
+      background: var(--yellow);
+      color: var(--dark);
+      outline: none;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      position: relative;
+      z-index: 10;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 60px 24px 48px;
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--yellow);
+      color: var(--dark);
+      font-weight: 800;
+      font-size: 0.85em;
+      padding: 6px 16px;
+      border-radius: 50px;
+      margin-bottom: 20px;
+      letter-spacing: 0.02em;
+    }
+
+    .hero h1 {
+      font-family: 'Fredoka One', cursive;
+      font-size: clamp(2.2em, 6vw, 3.4em);
+      line-height: 1.1;
+      color: var(--dark);
+      margin-bottom: 20px;
+    }
+
+    .hero h1 span {
+      color: var(--green);
+    }
+
+    .hero-desc {
+      font-size: clamp(1em, 2.5vw, 1.15em);
+      color: var(--muted);
+      max-width: 560px;
+      margin: 0 auto 36px;
+      line-height: 1.7;
+      font-weight: 600;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .stat-number {
+      font-family: 'Fredoka One', cursive;
+      font-size: 2em;
+      color: var(--orange);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 0.82em;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* ── Section ── */
+    section {
+      position: relative;
+      z-index: 10;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 24px 48px;
+    }
+
+    .section-title {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.8em;
+      color: var(--dark);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 3px;
+      background: linear-gradient(to right, var(--yellow), transparent);
+      border-radius: 2px;
+    }
+
+    .section-subtitle {
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 28px;
+      font-size: 0.95em;
+    }
+
+    /* ── App Cards ── */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+    }
+
+    .app-card {
+      background: white;
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      transition: transform 0.25s, box-shadow 0.25s;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .app-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 5px;
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+
+    .app-card:nth-child(1)::before { background: linear-gradient(90deg, var(--green), var(--teal)); }
+    .app-card:nth-child(2)::before { background: linear-gradient(90deg, var(--orange), var(--pink)); }
+    .app-card:nth-child(3)::before { background: linear-gradient(90deg, var(--purple), var(--blue)); }
+    .app-card:nth-child(4)::before { background: linear-gradient(90deg, var(--yellow), var(--orange)); }
+
+    .app-card:hover,
+    .app-card:focus-within {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-lg);
+      outline: none;
+    }
+
+    .app-card:focus {
+      outline: 3px solid var(--blue);
+      outline-offset: 3px;
+    }
+
+    .app-card-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .app-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+
+    .app-icon-svg {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+
+    .app-meta {
+      flex: 1;
+    }
+
+    .app-title {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.2em;
+      color: var(--dark);
+      margin-bottom: 4px;
+      line-height: 1.2;
+    }
+
+    .app-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 0.72em;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 50px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .tag-green  { background: #E8F5E9; color: #2E7D32; }
+    .tag-orange { background: #FFF3E0; color: #E65100; }
+    .tag-blue   { background: #E3F2FD; color: #1565C0; }
+    .tag-purple { background: #F3E5F5; color: #6A1B9A; }
+
+    .app-desc {
+      font-size: 0.9em;
+      color: var(--muted);
+      line-height: 1.65;
+      font-weight: 600;
+      flex: 1;
+    }
+
+    .app-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .app-features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.85em;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .app-features li::before {
+      content: '✓';
+      color: var(--green);
+      font-weight: 900;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .app-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 50px;
+      font-weight: 800;
+      font-size: 0.9em;
+      text-decoration: none;
+      transition: filter 0.2s, transform 0.2s;
+      align-self: flex-start;
+    }
+
+    .app-link:hover, .app-link:focus {
+      filter: brightness(1.08);
+      transform: scale(1.04);
+      outline: none;
+    }
+
+    .app-link:focus-visible {
+      outline: 3px solid var(--dark);
+      outline-offset: 3px;
+    }
+
+    .app-card:nth-child(1) .app-link { background: var(--green); color: white; }
+    .app-card:nth-child(2) .app-link { background: var(--orange); color: white; }
+    .app-card:nth-child(3) .app-link { background: var(--purple); color: white; }
+    .app-card:nth-child(4) .app-link { background: var(--yellow); color: var(--dark); }
+
+    /* ── Info-Banner ── */
+    .info-banner {
+      background: linear-gradient(135deg, var(--teal), var(--blue));
+      border-radius: var(--radius);
+      padding: 32px;
+      color: white;
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .info-banner-icon {
+      font-size: 2.5em;
+      flex-shrink: 0;
+    }
+
+    .info-banner h2 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.4em;
+      margin-bottom: 8px;
+    }
+
+    .info-banner p {
+      font-size: 0.92em;
+      font-weight: 600;
+      line-height: 1.65;
+      opacity: 0.92;
+    }
+
+    /* ── Kontakt ── */
+    .contact-card {
+      background: white;
+      border-radius: var(--radius);
+      padding: 36px;
+      box-shadow: var(--shadow);
+      display: flex;
+      gap: 28px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .contact-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--green), var(--teal));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Fredoka One', cursive;
+      font-size: 2em;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .contact-info h3 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.3em;
+      color: var(--dark);
+      margin-bottom: 4px;
+    }
+
+    .contact-info p {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.9em;
+      margin-bottom: 12px;
+    }
+
+    .contact-email {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--cream);
+      border: 2px solid var(--yellow);
+      border-radius: 50px;
+      padding: 10px 20px;
+      text-decoration: none;
+      color: var(--dark);
+      font-weight: 800;
+      font-size: 0.88em;
+      transition: background 0.2s, border-color 0.2s;
+      word-break: break-all;
+    }
+
+    .contact-email:hover, .contact-email:focus {
+      background: var(--yellow);
+      outline: none;
+    }
+
+    /* ── Impressum / Datenschutz ── */
+    .legal {
+      background: white;
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      box-shadow: var(--shadow);
+    }
+
+    .legal h3 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.1em;
+      color: var(--dark);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legal p, .legal li {
+      font-size: 0.88em;
+      color: var(--muted);
+      line-height: 1.7;
+      font-weight: 600;
+    }
+
+    .legal ul {
+      padding-left: 20px;
+      margin-top: 6px;
+    }
+
+    .legal + .legal {
+      margin-top: 16px;
+    }
+
+    /* ── Footer ── */
+    footer {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 32px 24px 48px;
+      color: var(--muted);
+      font-size: 0.85em;
+      font-weight: 600;
+    }
+
+    footer a {
+      color: var(--green);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    /* ── Animationen ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero        { animation: fadeUp 0.6s ease both; }
+    .app-card    { animation: fadeUp 0.6s ease both; }
+    .app-card:nth-child(1) { animation-delay: 0.1s; }
+    .app-card:nth-child(2) { animation-delay: 0.2s; }
+    .app-card:nth-child(3) { animation-delay: 0.3s; }
+    .app-card:nth-child(4) { animation-delay: 0.4s; }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .hero { padding: 40px 20px 32px; }
+      section { padding: 16px 16px 40px; }
+      .contact-card { flex-direction: column; text-align: center; }
+      .contact-avatar { margin: 0 auto; }
+      nav { justify-content: center; }
+    }
+
+    /* ── Fokus-Stile für Tastaturnavigation ── */
+    :focus-visible {
+      outline: 3px solid var(--orange);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <a href="#main" class="skip-link">Zum Hauptinhalt springen</a>
+
+  <!-- ── Navigation ── -->
+  <header role="banner">
+    <nav aria-label="Hauptnavigation">
+      <a href="#" class="nav-brand" aria-label="Startseite Digitale Helfer">
+        <img src="embedded-image-1.png" alt="Digitale Helfer im Unterricht Logo" class="nav-brand-icon" style="width:44px;height:44px;border-radius:10px;object-fit:contain;background:white;padding:2px;" aria-hidden="true">
+        <div class="nav-brand-text">Digitale Helfer<br><small style="font-family:Nunito;font-size:0.65em;font-weight:600;color:#6B7280;">für Schule und Unterricht</small></div>
+      </a>
+      <ul class="nav-links" role="list">
+        <li><a href="#apps">Apps</a></li>
+        <li><a href="#kontakt">Kontakt</a></li>
+        <li><a href="#rechtliches">Rechtliches</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- ── Hero ── -->
+  <div class="hero" role="region" aria-label="Willkommen">
+    <img src="embedded-image-2.png" alt="Digitale Helfer im Unterricht" style="width:180px;height:auto;margin:0 auto 20px;display:block;" >
+    <div class="hero-badge" aria-hidden="true">✨ Kostenlos & frei zugänglich</div>
+
+    <p class="hero-desc">
+      Hier entstehen barrierefreie Web-Apps, die Schülerinnen und Schüler mit dem iPad im Unterricht als Hilfsmittel nutzen können. Alle Apps sind kostenlos und frei zugänglich.
+    </p>
+    <div class="hero-stats" role="list" aria-label="Kennzahlen">
+      <div class="stat" role="listitem">
+        <span class="stat-number" aria-label="4 Apps verfügbar">4</span>
+        <span class="stat-label">Apps</span>
+      </div>
+      <div class="stat" role="listitem">
+        <span class="stat-number" aria-label="kostenlos">0€</span>
+        <span class="stat-label">Kosten</span>
+      </div>
+      <div class="stat" role="listitem">
+        <span class="stat-number" aria-label="barrierefrei">♿</span>
+        <span class="stat-label">Barrierefrei</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Haupt-Inhalt ── -->
+  <main id="main">
+
+    <!-- ── Apps ── -->
+    <section id="apps" aria-labelledby="apps-heading">
+      <h2 class="section-title" id="apps-heading">🚀 Verfügbare Apps</h2>
+      <p class="section-subtitle">Alle Apps laufen direkt im Browser — keine Installation notwendig.</p>
+
+      <div class="apps-grid">
+
+        <!-- App 1: Buchstaben nachspuren -->
+        <article class="app-card" aria-labelledby="app1-title">
+          <div class="app-card-header">
+            <img
+              src="embedded-image-3.png"
+              alt="Icon der Buchstaben nachspuren App: Buchstabe A mit Stift"
+              class="app-icon"
+              width="72"
+              height="72"
+            >
+            <div class="app-meta">
+              <h3 class="app-title" id="app1-title">Buchstaben nachspuren</h3>
+              <div class="app-tags" aria-label="Kategorien">
+                <span class="tag tag-orange">Schreiben</span>
+                <span class="tag tag-purple">Grundschule</span>
+              </div>
+            </div>
+          </div>
+
+          <p class="app-desc">
+            App zum Nachspuren aller Buchstaben und Zahlen. Die Reihenfolge orientiert sich an der Einführung der Buchstaben im <strong>Momel Lesekurs</strong>.
+          </p>
+
+          <ul class="app-features" aria-label="Funktionen">
+            <li>Alle Buchstaben & Zahlen zum Nachfahren</li>
+            <li>Nach 8 Eingaben: Konfettiregen mit Applaus 🎉</li>
+            <li>Auf "Prüfen" tippen zum Fortfahren</li>
+            <li>Jedes Ergebnis wird positiv bewertet</li>
+          </ul>
+
+          <a href="https://msb75.github.io/buchstaben_nachspuren/"
+             class="app-link"
+             target="_blank"
+             rel="noopener noreferrer"
+             aria-label="Buchstaben nachspuren App öffnen (öffnet in neuem Tab)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+              <polyline points="15 3 21 3 21 9"/>
+              <line x1="10" y1="14" x2="21" y2="3"/>
+            </svg>
+            App öffnen
+          </a>
+        </article>
+
+        <!-- App 2: Einkaufsliste -->
+        <article class="app-card" aria-labelledby="app2-title">
+          <div class="app-card-header">
+            <img
+              src="embedded-image-4.png"
+              alt="Icon der Einkaufsliste App: Einkaufswagen mit Euro-Münze"
+              class="app-icon"
+              width="72"
+              height="72"
+            >
+            <div class="app-meta">
+              <h3 class="app-title" id="app2-title">Einkaufsliste</h3>
+              <div class="app-tags" aria-label="Kategorien">
+                <span class="tag tag-green">Alltag</span>
+                <span class="tag tag-blue">Kochunterricht</span>
+              </div>
+            </div>
+          </div>
+
+          <p class="app-desc">
+            Digitale Einkaufsliste mit Artikeln aus dem <strong>EDEKA-Sortiment</strong> — speziell für Schulfrühstück und Kochunterricht zusammengestellt.
+          </p>
+
+          <ul class="app-features" aria-label="Funktionen">
+            <li>Artikel in übersichtlichen Kategorien</li>
+            <li>Vorlesefunktion für alle Artikel</li>
+            <li>Eigene Artikel per Sprache oder Text ergänzen</li>
+            <li>Liste in 3 Differenzierungsstufen als PDF senden</li>
+          </ul>
+
+          <a href="https://msb75.github.io/einkaufsliste/"
+             class="app-link"
+             target="_blank"
+             rel="noopener noreferrer"
+             aria-label="Einkaufsliste App öffnen (öffnet in neuem Tab)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+              <polyline points="15 3 21 3 21 9"/>
+              <line x1="10" y1="14" x2="21" y2="3"/>
+            </svg>
+            App öffnen
+          </a>
+        </article>
+
+        <!-- App 3: Sprechender Kalender -->
+        <article class="app-card" aria-labelledby="app3-title">
+          <div class="app-card-header">
+            <img
+              src="embedded-image-5.png"
+              alt="Icon der Sprechender Kalender App: Kalenderblatt mit Sprechblase und Lautsprechersymbol"
+              class="app-icon"
+              width="72"
+              height="72"
+            >
+            <div class="app-meta">
+              <h3 class="app-title" id="app3-title">Sprechender Kalender</h3>
+              <div class="app-tags" aria-label="Kategorien">
+                <span class="tag tag-blue">Zeit & Kalender</span>
+                <span class="tag tag-purple">Grundschule</span>
+              </div>
+            </div>
+          </div>
+
+          <p class="app-desc">
+            App zum täglichen Üben und Festigen von <strong>Wochentag, Datum und Jahreszeit</strong>. Die App spricht die ausgewählten Antworten vor, benennt Fehler und korrigiert sie automatisch.
+          </p>
+
+          <ul class="app-features" aria-label="Funktionen">
+            <li>Fünf Schritte: Wochentag, Datum, Monat, Jahr, Jahreszeit</li>
+            <li>Vorlesefunktion mit automatischer Fehlerkorrektur</li>
+            <li>Manuelle "Weiter ➜"-Buttons für eigenes Tempo</li>
+            <li>Gesamtergebnis am Ende wird noch einmal vorgelesen</li>
+          </ul>
+
+          <a href="https://msb75.github.io/sprechender_kalender/"
+             class="app-link"
+             target="_blank"
+             rel="noopener noreferrer"
+             aria-label="Sprechender Kalender App öffnen (öffnet in neuem Tab)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+              <polyline points="15 3 21 3 21 9"/>
+              <line x1="10" y1="14" x2="21" y2="3"/>
+            </svg>
+            App öffnen
+          </a>
+        </article>
+
+        <!-- App 4: Kassensystem Lernapp -->
+        <article class="app-card" aria-labelledby="app4-title">
+          <div class="app-card-header">
+            <img
+              src="embedded-image-6.png"
+              alt="Icon der Kassensystem Lernapp"
+              class="app-icon"
+              loading="lazy"
+            >
+            <div class="app-meta">
+              <h3 class="app-title" id="app4-title">Kassensystem Lernapp</h3>
+              <div class="app-tags" aria-label="Kategorien">
+                <span class="tag tag-green">Mathe</span>
+                <span class="tag tag-orange">Alltag</span>
+              </div>
+            </div>
+          </div>
+          <p class="app-desc">
+            Lernapp zum Üben von Einkaufssituationen an der Kasse. Schülerinnen und Schüler trainieren den Umgang mit Preisen, Geldbeträgen und einfachen Rechenwegen in einer alltagsnahen Kassensimulation.
+          </p>
+          <ul class="app-features">
+            <li>Realistische Kassensituation mit Produkt- und Geldbezug</li>
+            <li>Übt Preise erfassen, Summen bilden und bezahlen</li>
+            <li>Stärkt Rechnen mit Euro-Beträgen im Alltag</li>
+            <li>Direkt im Browser nutzbar — ideal für iPad und Unterricht</li>
+          </ul>
+          <a href="https://msb75.github.io/Kassensystem_Lernapp/" class="app-link" target="_blank" rel="noopener noreferrer" aria-label="Kassensystem Lernapp öffnen">
+            App öffnen <span aria-hidden="true">→</span>
+          </a>
+        </article>
+
+
+      </div>
+    </section>
+
+    <!-- ── Info-Banner ── -->
+    <section aria-label="Hinweis zur Nutzung" style="padding-top:0;">
+      <div class="info-banner" role="note">
+        <div class="info-banner-icon" aria-hidden="true">💡</div>
+        <div>
+          <h2>Weitere Apps in Entwicklung</h2>
+          <p>Diese Sammlung wächst kontinuierlich. Alle Apps sind speziell für den Einsatz auf dem iPad im Schulunterricht konzipiert und werden kostenlos zur Verfügung gestellt. Neue Apps werden hier laufend ergänzt.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Kontakt ── -->
+    
+<section id="empfehlungen">
+  <h2 class="section-title">📚 Empfehlung</h2>
+  <p class="section-subtitle">Weitere Inspirationen für den digitalen Unterricht.</p>
+  <div class="info-banner">
+    <div class="info-banner-icon">💡</div>
+    <div>
+      <h2>LernSachen – Ideen für den digitalen Unterricht</h2>
+      <p><strong>Thomas Moch</strong> veröffentlicht auf
+      <a href="https://lernsachen.blog/" target="_blank" rel="noopener" style="color:white;text-decoration:underline;">lernsachen.blog</a>
+      seit vielen Jahren praxisnahe Unterrichtsideen, Anleitungen und Web-Apps – insbesondere für den Förderschwerpunkt geistige Entwicklung. Das Blog zählt zu den wichtigsten deutschsprachigen Inspirationsquellen für Lehrkräfte und war auch für die Entwicklung meiner Apps eine wertvolle Quelle für Ideen und Anregungen.</p>
+    </div>
+  </div>
+</section>
+
+<section id="kontakt" aria-labelledby="kontakt-heading">
+      <h2 class="section-title" id="kontakt-heading">✉️ Kontakt</h2>
+      <p class="section-subtitle">Fragen, Anregungen oder Wünsche für neue Apps?</p>
+
+      <div class="contact-card">
+        <div class="contact-avatar" aria-hidden="true">M</div>
+        <div class="contact-info">
+          <h3>Matthias Scheibelhut-Beck</h3>
+          <p>Entwickler der digitalen Helfer · Hephata Schulnetz</p>
+          <a href="mailto:matthias.scheibelhut-beck@hephata-schulnetz.de"
+             class="contact-email"
+             aria-label="E-Mail an Matthias Scheibelhut-Beck senden">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+              <polyline points="22,6 12,13 2,6"/>
+            </svg>
+            matthias.scheibelhut-beck@hephata-schulnetz.de
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Rechtliches ── -->
+    <section id="rechtliches" aria-labelledby="rechtliches-heading">
+      <h2 class="section-title" id="rechtliches-heading">📋 Rechtliches</h2>
+      <p class="section-subtitle">Impressum, Datenschutz & Urheberrecht</p>
+
+      <div class="legal" role="region" aria-labelledby="impressum-heading">
+        <h3 id="impressum-heading">📌 Impressum</h3>
+        <p>Diese Website ist ein privates, nicht-kommerzielles Angebot und unterliegt daher <strong>keiner gesetzlichen Impressumspflicht</strong> gemäß § 5 TMG. Sie dient ausschließlich der kostenlosen Bereitstellung von Bildungsmaterialien.</p>
+        <p style="margin-top:8px;"><strong>Verantwortlich für den Inhalt:</strong><br>
+        Matthias Scheibelhut-Beck<br>
+        Kontakt: <a href="mailto:matthias.scheibelhut-beck@hephata-schulnetz.de" style="color:var(--green);font-weight:700;">matthias.scheibelhut-beck@hephata-schulnetz.de</a></p>
+        <p style="margin-top:8px;">Hosting: GitHub Pages (GitHub Inc., 88 Colin P Kelly Jr St, San Francisco, CA 94107, USA)</p>
+      </div>
+
+
+    </section>
+
+  </main>
+
+  <!-- ── Footer ── -->
+  <footer role="contentinfo">
+    <p>
+      🎒 <strong>Digitale Helfer für Schule und Unterricht</strong><br>
+      Erstellt von Matthias Scheibelhut-Beck &nbsp;·&nbsp;
+      Kostenlos & barrierefrei &nbsp;·&nbsp;
+      <a href="mailto:matthias.scheibelhut-beck@hephata-schulnetz.de">Kontakt</a>
+    </p>
+  </footer>
+
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
